@@ -35,13 +35,17 @@ spec:
               imagePullPolicy: {{ .Values.app.image.pullPolicy }}
               command:
                 - "/bin/bash"
+              {{- if .Values.cronJobEmail.args }}
               args:
+              {{- toYaml .Values.cronJobEmail.args | nindent 16 }}
+              {{- else }}
                 - "-c"
                 - |
                   sleep 10
                   echo "Sending emails" \
                   && bin/cron \
                   && touch /tmp/pod/success
+              {{- end }}
               env:
                 - name: DATASOURCES_DEFAULT_HOST
                   value: {{ include "passbolt.databaseServiceName" . }}
